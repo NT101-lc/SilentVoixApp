@@ -1,5 +1,15 @@
 package com.silentvoix.app.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import com.silentvoix.app.ui.common.LocalSpeechPlayback
+import com.silentvoix.app.ui.common.SpeechPlayback
+import com.silentvoix.app.ui.common.SpeakingPill
+import com.silentvoix.app.ui.speak.ListenViewModel
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -175,6 +185,8 @@ fun SilentVoixApp() {
         }
         val role = session.account.role
         val tap = rememberHapticTap(settings.haptics)
+        val playback = SpeechPlayback(isSpeaking = speech.isSpeaking, stop = speech::stop)
+        CompositionLocalProvider(LocalSpeechPlayback provides playback) {
         AppShell(
             destinations = destinationsFor(role),
             destination = shownDestination,
@@ -183,6 +195,7 @@ fun SilentVoixApp() {
                 destination = it
             },
             snackbarHostState = snackbarHostState,
+            overlay = { modifier -> SpeakingPill(playback, modifier) },
         ) { contentPadding ->
             // Tabs slide a little towards the one chosen while they cross-fade. Each keeps its saveable
             // state (history filters, a typed draft) while switching.
@@ -233,6 +246,9 @@ fun SilentVoixApp() {
                     )
                     AppDestination.SPEAK -> SpeakScreen(
                         viewModel = rememberViewModel { SpeakViewModel(it) },
+                        listenViewModel = rememberViewModel { ListenViewModel(it) },
+                        // The microphone must not pick up the phone's own voice.
+                        onStopSpeaking = speech::stop,
                         onSaved = { showMessage(context.getString(R.string.speak_saved)) },
                         hapticsEnabled = settings.haptics,
                         onSpeak = { speak(it, true) },
@@ -277,6 +293,7 @@ fun SilentVoixApp() {
             }
             }
         }
+        }
     }
 }
 
@@ -291,6 +308,8 @@ internal fun AppShell(
     destination: AppDestination,
     onDestinationChange: (AppDestination) -> Unit,
     snackbarHostState: SnackbarHostState,
+    /** Drawn over the content at the top, under the status bar (the "reading aloud" pill). */
+    overlay: @Composable (Modifier) -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val layoutType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
@@ -344,8 +363,16 @@ internal fun AppShell(
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             contentWindowInsets = contentInsets,
-            content = content,
-        )
+        ) { padding ->
+            Box(Modifier.fillMaxSize()) {
+                content(padding)
+                overlay(
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = padding.calculateTopPadding() + 8.dp),
+                )
+            }
+        }
     }
 }
 

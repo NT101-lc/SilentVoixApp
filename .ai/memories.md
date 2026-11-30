@@ -22,3 +22,10 @@
 - Android: `domain/` (models, rules, repository interfaces), `data/` (implementations), ViewModels per screen, `AppContainer` DI; added `lifecycle-viewmodel` (not `-compose`: it lifts Compose 1.7 -> 1.11 and new lint errors) and `kotlinx-coroutines-test`.
 - Checks: backend `mvnw verify` passed locally (126 tests, Docker). No Android SDK on this machine; Android verified only via CI `workflow_dispatch` on the branch.
 - Open: `TranslateScreen` still holds its camera/session state in the composable (`TranslateSession` is the logic); merge the branch after review.
+
+## 2026-11-30
+- Goal: finish speech: speech-to-text and TTS stop/speaking state (user chose: "Nghe" mode inside the Nói tab; TTS extra = stop button + speaking indicator only).
+- Branch: `feature/speech-to-text` (CI via workflow_dispatch; not merged without asking).
+- STT: `speech/RecognitionEngine` + `AndroidRecognitionEngine` (SpeechRecognizer, vi-VN, prefer offline), `speech/ListenSession` (pure), `ui/speak/ListenViewModel`, `ListenScreen`; `RECORD_AUDIO` + RecognitionService query. Transcripts are in memory only.
+- TTS: engine reports utterance end; `SpeechController.isSpeaking`/`stop()`; `SpeakingPill` overlay and caption stop button via `LocalSpeechPlayback`.
+- Checks: no Android SDK locally; relies on CI. Not tried on a device (recogniser behaviour, beeps between utterances vary by phone).

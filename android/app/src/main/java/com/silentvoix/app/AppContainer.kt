@@ -8,6 +8,7 @@ import com.silentvoix.app.domain.feedback.FeedbackRepository
 import com.silentvoix.app.domain.history.HistoryRepository
 import com.silentvoix.app.domain.phrases.PhraseRepository
 import com.silentvoix.app.domain.settings.SettingsRepository
+import com.silentvoix.app.speech.RecognitionEngine
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -25,4 +26,7 @@ interface AppContainer {
     val adminRepository: AdminRepository
     val feedbackRepository: FeedbackRepository
     val backendHealthRepository: BackendHealthRepository
+
+    /** A new speech-to-text engine; its owner destroys it. */
+    fun createRecognitionEngine(): RecognitionEngine
 }

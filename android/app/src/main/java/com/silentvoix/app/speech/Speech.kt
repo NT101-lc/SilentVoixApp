@@ -11,7 +11,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
-/** Compose-facing speech: observable [status] plus the [SpeechController] calls. Main thread only. */
+/**
+ * Compose-facing speech: observable [status] and [isSpeaking] plus the [SpeechController] calls.
+ * Main thread only.
+ */
 @Stable
 class Speech internal constructor(
     context: Context,
@@ -20,19 +23,39 @@ class Speech internal constructor(
     var status: SpeechStatus by mutableStateOf(SpeechStatus.Initializing)
         private set
 
+    /** True while a phrase is being read aloud. */
+    var isSpeaking: Boolean by mutableStateOf(false)
+        private set
+
     private val controller: SpeechController = SpeechController(
-        AndroidSpeechEngine(context) { result ->
-            val outcome = controller.onEngineInitialized(result)
-            status = controller.status
-            outcome?.let(onDeferredOutcome)
-        },
+        AndroidSpeechEngine(
+            context,
+            onInitialized = { result ->
+                val outcome = controller.onEngineInitialized(result)
+                status = controller.status
+                isSpeaking = controller.isSpeaking
+                outcome?.let(onDeferredOutcome)
+            },
+            onUtteranceFinished = { id ->
+                controller.onUtteranceFinished(id)
+                isSpeaking = controller.isSpeaking
+            },
+        ),
     )
 
-    fun speak(text: String): SpeakOutcome = controller.speak(text)
+    fun speak(text: String): SpeakOutcome = controller.speak(text).also { isSpeaking = controller.isSpeaking }
+
+    fun stop() {
+        controller.stop()
+        isSpeaking = controller.isSpeaking
+    }
 
     fun setRate(rate: Float) = controller.setRate(rate)
 
-    internal fun release() = controller.release()
+    internal fun release() {
+        controller.release()
+        isSpeaking = false
+    }
 }
 
 /**

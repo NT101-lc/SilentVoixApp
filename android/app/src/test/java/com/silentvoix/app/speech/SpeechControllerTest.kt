@@ -1,6 +1,7 @@
 package com.silentvoix.app.speech
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,14 +11,20 @@ class SpeechControllerTest {
     private class FakeEngine : SpeechEngine {
         val spoken = mutableListOf<String>()
         var rate: Float? = null
+        val ids = mutableListOf<String>()
         var speakSucceeds = true
+        var stopped = 0
         var shutDown = false
 
         override fun setRate(rate: Float) { this.rate = rate }
-        override fun speak(text: String): Boolean {
-            if (speakSucceeds) spoken += text
+        override fun speak(text: String, utteranceId: String): Boolean {
+            if (speakSucceeds) {
+                spoken += text
+                ids += utteranceId
+            }
             return speakSucceeds
         }
+        override fun stop() { stopped++ }
         override fun shutdown() { shutDown = true }
     }
 
@@ -101,6 +108,52 @@ class SpeechControllerTest {
         engine.speakSucceeds = false
 
         assertEquals(SpeakOutcome.Failed, controller.speak("Xin chào"))
+    }
+
+    @Test
+    fun `speaking lasts until the utterance finishes`() {
+        controller.onEngineInitialized(SpeechStatus.Ready)
+        assertFalse(controller.isSpeaking)
+
+        controller.speak("Xin chào")
+        assertTrue(controller.isSpeaking)
+
+        controller.onUtteranceFinished(engine.ids.single())
+        assertFalse(controller.isSpeaking)
+    }
+
+    @Test
+    fun `an older utterance cut off by a newer one does not end speaking`() {
+        controller.onEngineInitialized(SpeechStatus.Ready)
+        controller.speak("Xin chào")
+        controller.speak("Cảm ơn")
+
+        controller.onUtteranceFinished(engine.ids.first())
+
+        assertTrue(controller.isSpeaking)
+    }
+
+    @Test
+    fun `stop silences the engine and drops queued text`() {
+        controller.speak("Xin chào")
+        controller.stop()
+        assertNull(controller.onEngineInitialized(SpeechStatus.Ready))
+
+        controller.speak("Cảm ơn")
+        controller.stop()
+
+        assertFalse(controller.isSpeaking)
+        assertEquals(1, engine.stopped)
+    }
+
+    @Test
+    fun `a failed utterance is not speaking`() {
+        controller.onEngineInitialized(SpeechStatus.Ready)
+        engine.speakSucceeds = false
+
+        controller.speak("Xin chào")
+
+        assertFalse(controller.isSpeaking)
     }
 
     @Test

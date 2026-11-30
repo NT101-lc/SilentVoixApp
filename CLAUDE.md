@@ -31,7 +31,7 @@ on repository *interfaces*, never on JDBC, DataStore, Room or HTTP (dependency i
 | Layer | Backend (`com.silentvoix.backend.<feature>`) | Android (`com.silentvoix.app`) |
 |---|---|---|
 | User | `*Controller` (HTTP mapping only), `AuthInterceptor` | Composables in `ui/`: stateful `*Screen` wiring + stateless `*Content` |
-| Logic | `*Service` (`AuthService`, `AdminService`, `FeedbackService`, `HealthService`), `Credentials`, `LoginThrottle` | `ui/**/*ViewModel` (`AppViewModel`, `AuthViewModel`, `AdminViewModel`, `HomeViewModel`, `HistoryViewModel`, `SpeakViewModel`) and pure rules/models in `domain/` |
+| Logic | `*Service` (`AuthService`, `AdminService`, `FeedbackService`, `HealthService`), `Credentials`, `LoginThrottle` | `ui/**/*ViewModel` (`AppViewModel`, `AuthViewModel`, `AdminViewModel`, `HomeViewModel`, `HistoryViewModel`, `SpeakViewModel`, `ListenViewModel`) and pure rules/models in `domain/` |
 | Repository | interfaces `AccountRepository`, `SessionRepository`, `AdminUserRepository`, `FeedbackRepository`; `Jdbc*Repository` implementations; `DatabaseHealthChecker` | interfaces in `domain/**` (`SettingsRepository`, `PhraseRepository`, `HistoryRepository`, `SessionRepository`, `AuthRepository`, `AdminRepository`, `FeedbackRepository`, `BackendHealthRepository`); implementations in `data/` |
 
 - Backend: services open transactions through `database/Transactions`; `database/Jdbc` implements
@@ -128,8 +128,15 @@ Android (`android/`):
   phrase), the gesture catalogue (`recognition/GesturePhrases.kt`: `SupportedGestures`, each with
   a drawn `HandPose.glyph`), and the latest phrases. Everything is derived from the device's
   history; nothing comes from the backend.
-- Real: Speak (`ui/speak/SpeakScreen.kt`): type a sentence or tap a ready-made phrase (string
-  arrays `phrases_*`), the phone speaks it and shows it full-screen (`ui/common/FullscreenCaption`).
+- Real: Speak (`ui/speak/SpeakScreen.kt`), two modes on a `SegmentedControl`. Nói: type a sentence or
+  tap a ready-made phrase (string arrays `phrases_*`), the phone speaks it and shows it full-screen
+  (`ui/common/FullscreenCaption`). Nghe (`ListenScreen`, stateless `ListenContent`, `ListenViewModel`):
+  speech to text for the other person, via `speech/AndroidRecognitionEngine` (the device's
+  `SpeechRecognizer`, `vi-VN`, partial results, prefers on-device) behind `RecognitionEngine`
+  (`AppContainer.createRecognitionEngine()`). `speech/ListenSession` is its pure state machine: asks
+  for `RECORD_AUDIO`, restarts the recogniser after every utterance while listening, stops by itself
+  after 4 silent utterances in a row, maps errors to `ListenError`. Starting stops the phone's own
+  voice; leaving the mode/tab or `ON_STOP` cancels. Nothing heard is stored (not in history either).
   The user's own phrases are saved by `data/phrases/DataStorePhraseRepository` in a second Preferences
   DataStore (`phrases`), newest first, single-line, capped.
 - Real: backend health check, shown to admins (`data/backend/BackendHealthClient`, base URL from
@@ -141,12 +148,15 @@ Android (`android/`):
   debounces per-frame output; `TranslateSession` is the screen's state machine. The model is not
   committed: the `downloadGestureModel` Gradle task fetches it (pinned URL + SHA-256) into
   generated assets, so the first build needs network.
-- Real: speech in `speech/`. `AndroidSpeechEngine` wraps `TextToSpeech` (Vietnamese, `vi-VN`);
-  `SpeechController` queues text until the engine is ready, clamps the rate to `SpeechRate`
-  bounds and reports why speech is unavailable; `rememberSpeech()` is app-scoped in
+- Real: speech in `speech/`. `AndroidSpeechEngine` wraps `TextToSpeech` (Vietnamese, `vi-VN`) and
+  reports each utterance's end; `SpeechController` queues text until the engine is ready, clamps the
+  rate to `SpeechRate` bounds, reports why speech is unavailable, tracks `isSpeaking` (only the latest
+  utterance counts) and can `stop()`. While speaking, `ui/common/SpeakingPill` ("Đang đọc… · Dừng
+  đọc") floats over every tab (`AppShell`'s `overlay`) and the full-screen caption's replay button
+  becomes a stop button, both via `LocalSpeechPlayback`; `rememberSpeech()` is app-scoped in
   `SilentVoixApp` and released on dispose. Replay (Translate/History) and the Settings preview
   show a snackbar when speech is unavailable; auto-speak stays silent. The manifest's `<queries>`
-  entry for `TTS_SERVICE` is required on Android 11+.
+  entries for `TTS_SERVICE` and `android.speech.RecognitionService` are required on Android 11+.
 - Real: persistence. `SilentVoixApplication` (the manifest's `android:name`) is the `AppContainer`:
   it builds the repositories and an `appScope` for writes. Settings (`domain/settings/AppSettings`,
   `ThemeMode`): Preferences DataStore via `data/settings/DataStoreSettingsRepository` (bad stored
@@ -192,8 +202,8 @@ Android (`android/`):
 - Nothing is demo-only any more; no demo data or `DemoBadge` remains. If a placeholder is ever
   needed again, label it visibly in the UI.
 - Unit tests (JUnit 4, `app/src/test`) cover `GestureStabilizer`, `TranslateSession`, `HandPose`,
-  `SpeechController`, the DataStore settings and phrase repositories (against real DataStore files),
-  the ViewModels (`AppViewModel`, `AuthViewModel`, `AdminViewModel`, with fakes and
+  `SpeechController`, `ListenSession`, the DataStore settings and phrase repositories (against real DataStore files),
+  the ViewModels (`AppViewModel`, `AuthViewModel`, `AdminViewModel`, `ListenViewModel`, with fakes and
   `kotlinx-coroutines-test`),
   `HistoryUiState`, `historyStats`, history day labels, palette contrast, the scene model, leaf
   bursts, motion settings, milestones, the auth form, `ApiError`, `SessionStore`, `SessionRefresh`,

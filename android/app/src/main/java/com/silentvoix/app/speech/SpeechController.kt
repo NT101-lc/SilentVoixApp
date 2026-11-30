@@ -28,8 +28,15 @@ sealed interface SpeakOutcome {
 interface SpeechEngine {
     fun setRate(rate: Float)
 
-    /** Speaks [text], interrupting anything already playing. Returns false on engine error. */
-    fun speak(text: String): Boolean
+    /**
+     * Speaks [text] as utterance [utteranceId], interrupting anything already playing. Returns
+     * false on engine error. The engine later reports the utterance's end to
+     * [SpeechController.onUtteranceFinished], on the main thread.
+     */
+    fun speak(text: String, utteranceId: String): Boolean
+
+    /** Stops whatever is playing. */
+    fun stop()
     fun shutdown()
 }
 
@@ -42,8 +49,13 @@ class SpeechController(private val engine: SpeechEngine) {
     var status: SpeechStatus = SpeechStatus.Initializing
         private set
 
+    /** True from a successful [speak] until that utterance ends or [stop] is called. */
+    val isSpeaking: Boolean get() = speakingId != null
+
     private var rate = SpeechRate.DEFAULT
     private var pending: String? = null
+    private var utteranceCount = 0
+    private var speakingId: String? = null
 
     /**
      * Called once the engine has started (or failed to). Returns the outcome for text queued
@@ -67,12 +79,39 @@ class SpeechController(private val engine: SpeechEngine) {
             pending = text
             SpeakOutcome.Queued
         }
-        SpeechStatus.Ready -> if (engine.speak(text)) SpeakOutcome.Spoken else SpeakOutcome.Failed
+        SpeechStatus.Ready -> {
+            val id = "silentvoix-${++utteranceCount}"
+            if (engine.speak(text, id)) {
+                speakingId = id
+                SpeakOutcome.Spoken
+            } else {
+                speakingId = null
+                SpeakOutcome.Failed
+            }
+        }
         is SpeechStatus.Unavailable -> SpeakOutcome.Unavailable(current.reason)
+    }
+
+    /**
+     * An utterance finished, failed or was interrupted. Only the latest one counts: an older one
+     * cut off by a newer [speak] does not end "speaking".
+     */
+    fun onUtteranceFinished(utteranceId: String) {
+        if (utteranceId == speakingId) speakingId = null
+    }
+
+    /** Stops playback and drops text still waiting for the engine. */
+    fun stop() {
+        pending = null
+        if (speakingId != null) {
+            speakingId = null
+            engine.stop()
+        }
     }
 
     fun release() {
         pending = null
+        speakingId = null
         engine.shutdown()
     }
 }

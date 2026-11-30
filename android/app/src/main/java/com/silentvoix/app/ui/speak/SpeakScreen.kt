@@ -71,6 +71,7 @@ import com.silentvoix.app.ui.scene.skyWash
 import com.silentvoix.app.domain.phrases.PhraseRepository
 import com.silentvoix.app.ui.common.FullscreenCaptionDialog
 import com.silentvoix.app.ui.common.ScreenHeader
+import com.silentvoix.app.ui.common.SegmentedControl
 import com.silentvoix.app.ui.common.rememberHapticTap
 
 /**
@@ -84,16 +85,57 @@ internal enum class PhraseCategory(@StringRes val labelRes: Int, @ArrayRes val p
     MINE(R.string.speak_category_mine, null),
 }
 
+/** The Speak tab's two directions of a conversation. */
+internal enum class SpeakMode(@StringRes val labelRes: Int) {
+    /** The user types or picks a phrase; the phone reads it aloud. */
+    TALK(R.string.speak_mode_talk),
+
+    /** The other person talks; their words appear as text. */
+    LISTEN(R.string.speak_mode_listen),
+}
+
 /**
- * The other half of a conversation: the user types or picks a phrase, the phone says it aloud and
- * shows it full-screen for the other person to read. Needs no camera and no model.
+ * The other half of a conversation, both ways. Nói: the user types or picks a phrase, the phone
+ * says it aloud and shows it full-screen for the other person to read. Nghe: the other person
+ * talks and the phone writes it down ([ListenScreen]). Needs no camera and no model.
  */
 @Composable
 fun SpeakScreen(
     viewModel: SpeakViewModel,
+    listenViewModel: ListenViewModel,
+    onStopSpeaking: () -> Unit,
     onSaved: () -> Unit,
     hapticsEnabled: Boolean,
     onSpeak: (String) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    var mode by rememberSaveable { mutableStateOf(SpeakMode.TALK) }
+    val tap = rememberHapticTap(hapticsEnabled)
+    val modeSwitch: @Composable () -> Unit = {
+        SegmentedControl(
+            options = SpeakMode.entries,
+            selected = mode,
+            label = { stringResource(it.labelRes) },
+            onSelect = {
+                if (it != mode) tap()
+                mode = it
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    when (mode) {
+        SpeakMode.TALK -> TalkMode(viewModel, onSaved, hapticsEnabled, onSpeak, modeSwitch, contentPadding)
+        SpeakMode.LISTEN -> ListenScreen(listenViewModel, onStopSpeaking, hapticsEnabled, modeSwitch, contentPadding)
+    }
+}
+
+@Composable
+private fun TalkMode(
+    viewModel: SpeakViewModel,
+    onSaved: () -> Unit,
+    hapticsEnabled: Boolean,
+    onSpeak: (String) -> Unit,
+    modeSwitch: @Composable () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val saved by viewModel.saved.collectAsStateWithLifecycle()
@@ -141,6 +183,7 @@ fun SpeakScreen(
         },
         contentPadding = contentPadding,
         saveBurst = saveBurst,
+        modeSwitch = modeSwitch,
     )
 }
 
@@ -156,6 +199,7 @@ internal fun SpeakContent(
     onRemove: (String) -> Unit,
     contentPadding: PaddingValues,
     saveBurst: Int = 0,
+    modeSwitch: @Composable () -> Unit = {},
 ) {
     val phrases = category.phrasesRes?.let { stringArrayResource(it).toList() } ?: saved
     Box(
@@ -182,6 +226,7 @@ internal fun SpeakContent(
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
+            item(span = { GridItemSpan(maxLineSpan) }) { modeSwitch() }
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Composer(
                     draft = draft,

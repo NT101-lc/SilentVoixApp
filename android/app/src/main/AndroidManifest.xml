@@ -8,10 +8,19 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
-    <!-- Android 11+ package visibility: lets TextToSpeech find the device's TTS engine. -->
+    <!-- Speak tab's "Nghe" mode: the other person's words become text through the device's
+         speech-recognition service. SilentVoix keeps neither the audio nor the text. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- Android 11+ package visibility: lets TextToSpeech and SpeechRecognizer find the device's
+         engines. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 

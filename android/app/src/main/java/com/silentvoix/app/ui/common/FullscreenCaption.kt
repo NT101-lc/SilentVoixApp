@@ -127,18 +127,20 @@ internal fun FullscreenCaption(text: String, onDismiss: () -> Unit, onReplay: ((
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    val playback = LocalSpeechPlayback.current
                     if (onReplay != null) {
                         FilledTonalButton(
-                            onClick = onReplay,
+                            onClick = if (playback.isSpeaking) playback.stop else onReplay,
                             modifier = Modifier.heightIn(min = 52.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ),
                         ) {
-                            Icon(ImageVector.vectorResource(R.drawable.ic_volume_up), contentDescription = null)
+                            val icon = if (playback.isSpeaking) R.drawable.ic_stop else R.drawable.ic_volume_up
+                            Icon(ImageVector.vectorResource(icon), contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.action_replay))
+                            Text(stringResource(if (playback.isSpeaking) R.string.speech_stop else R.string.action_replay))
                         }
                     }
                     Text(

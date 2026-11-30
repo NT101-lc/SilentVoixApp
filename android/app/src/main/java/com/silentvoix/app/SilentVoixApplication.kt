@@ -18,6 +18,8 @@ import com.silentvoix.app.domain.feedback.FeedbackRepository
 import com.silentvoix.app.domain.history.HistoryRepository
 import com.silentvoix.app.domain.phrases.PhraseRepository
 import com.silentvoix.app.domain.settings.SettingsRepository
+import com.silentvoix.app.speech.AndroidRecognitionEngine
+import com.silentvoix.app.speech.RecognitionEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
@@ -48,6 +50,8 @@ class SilentVoixApplication : Application(), AppContainer {
     override val backendHealthRepository: BackendHealthRepository by lazy {
         BackendHealthClient(BuildConfig.BACKEND_BASE_URL)
     }
+
+    override fun createRecognitionEngine(): RecognitionEngine = AndroidRecognitionEngine(this)
 
     override val historyRepository: HistoryRepository by lazy {
         val db = Room.databaseBuilder(this, HistoryDatabase::class.java, "history.db").build()

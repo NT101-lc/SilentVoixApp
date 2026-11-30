@@ -152,6 +152,36 @@
     <string name="speak_mine_empty_body">Gõ một câu bạn hay dùng rồi nhấn “Lưu câu”. Câu đó sẽ nằm ở đây, chạm một lần là đọc.</string>
     <string name="speak_phrase_description">Đọc to: %1$s</string>
     <string name="speak_remove_description">Xoá câu: %1$s</string>
+
+    <!-- Text-to-speech playback, shown on every tab while a phrase is read aloud -->
+    <string name="speech_speaking">Đang đọc…</string>
+    <string name="speech_stop">Dừng đọc</string>
+
+    <!-- Speak tab modes -->
+    <string name="speak_mode_talk">Nói</string>
+    <string name="speak_mode_listen">Nghe</string>
+
+    <!-- Speak tab, "Nghe" mode: speech to text -->
+    <string name="listen_supporting">Bấm micro rồi để người đối diện nói. Lời của họ hiện thành chữ ngay trên màn hình.</string>
+    <string name="listen_action_start">Bắt đầu nghe</string>
+    <string name="listen_action_stop">Dừng nghe</string>
+    <string name="listen_status_listening">Đang nghe…</string>
+    <string name="listen_status_idle">Đang tạm dừng</string>
+    <string name="listen_stopped_silence">Đã tạm dừng vì một lúc không nghe thấy ai nói.</string>
+    <string name="listen_empty_title">Chưa có lời nào</string>
+    <string name="listen_empty_body">Đưa điện thoại về phía người đang nói rồi bấm “Bắt đầu nghe”.</string>
+    <string name="listen_privacy">Lời nói được chuyển thành chữ bằng dịch vụ nhận dạng giọng nói của máy. SilentVoix không lưu âm thanh hay chữ.</string>
+    <string name="listen_clear">Xoá lời đã nghe</string>
+    <string name="listen_line_description">Phóng to: %1$s</string>
+    <string name="listen_permission_title">Cần quyền dùng micro</string>
+    <string name="listen_permission_body">Cho phép SilentVoix dùng micro để chuyển lời người đối diện thành chữ.</string>
+    <string name="listen_permission_denied_title">Chưa được cấp quyền micro</string>
+    <string name="listen_permission_denied_body">SilentVoix cần micro để nghe giúp bạn. Bạn có thể cấp quyền trong phần cài đặt ứng dụng.</string>
+    <string name="listen_error_no_service">Thiết bị chưa có dịch vụ nhận dạng giọng nói. Hãy cài hoặc bật ứng dụng Google.</string>
+    <string name="listen_error_network">Không kết nối được dịch vụ nhận dạng giọng nói. Hãy kiểm tra mạng rồi thử lại.</string>
+    <string name="listen_error_busy">Micro đang bận. Hãy thử lại sau giây lát.</string>
+    <string name="listen_error_language">Thiết bị chưa nhận dạng được tiếng Việt. Hãy tải gói tiếng Việt cho nhận dạng giọng nói.</string>
+    <string name="listen_error_other">Không nghe được. Hãy thử lại.</string>
     <string-array name="phrases_greeting">
         <item>Xin chào</item>
         <item>Cảm ơn bạn</item>
