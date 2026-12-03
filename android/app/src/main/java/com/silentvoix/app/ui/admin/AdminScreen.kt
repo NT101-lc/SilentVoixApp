@@ -85,7 +85,6 @@ import com.silentvoix.app.ui.common.apiErrorMessage
 import com.silentvoix.app.ui.common.apiErrorRes
 import com.silentvoix.app.ui.common.pressBounce
 import com.silentvoix.app.ui.common.rememberHapticTap
-import com.silentvoix.app.ui.scene.skyWash
 import com.silentvoix.app.ui.theme.EyebrowStyle
 import java.time.Instant
 import java.time.ZoneId
@@ -189,7 +188,6 @@ fun AdminContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .skyWash()
             .padding(contentPadding)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -391,7 +389,7 @@ private fun UsersSection(
             placeholder = { Text(stringResource(R.string.admin_search_users)) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             singleLine = true,
-            shape = CircleShape,
+            shape = MaterialTheme.shapes.small,
             colors = OutlinedTextFieldDefaults.colors(
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -620,7 +618,7 @@ fun RolePill(role: UserRole) {
 
 @Composable
 private fun Pill(text: String, container: Color, content: Color, icon: ImageVector? = null) {
-    Surface(shape = CircleShape, color = container, contentColor = content) {
+    Surface(shape = MaterialTheme.shapes.extraSmall, color = container, contentColor = content) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -740,11 +738,12 @@ private fun FeedbackCard(item: FeedbackItem, busy: Boolean, time: String, onTogg
                 if (busy) {
                     CircularProgressIndicator(Modifier.padding(12.dp).size(20.dp), strokeWidth = 2.5.dp)
                 } else if (item.isResolved) {
-                    OutlinedButton(onClick = onToggleResolved, modifier = Modifier.heightIn(min = 44.dp)) {
+                    OutlinedButton(shape = MaterialTheme.shapes.small, onClick = onToggleResolved, modifier = Modifier.heightIn(min = 44.dp)) {
                         Text(stringResource(R.string.admin_feedback_reopen))
                     }
                 } else {
                     FilledTonalButton(
+                        shape = MaterialTheme.shapes.small,
                         onClick = onToggleResolved,
                         modifier = Modifier.heightIn(min = 44.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(

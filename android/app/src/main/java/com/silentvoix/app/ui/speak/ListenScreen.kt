@@ -65,7 +65,6 @@ import com.silentvoix.app.speech.ListenStatus
 import com.silentvoix.app.ui.common.FullscreenCaptionDialog
 import com.silentvoix.app.ui.common.ScreenHeader
 import com.silentvoix.app.ui.common.rememberHapticTap
-import com.silentvoix.app.ui.scene.skyWash
 
 /**
  * The Speak tab's "Nghe" mode: the other person talks, their words appear as text. Owns the
@@ -152,7 +151,6 @@ internal fun ListenContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .skyWash()
             .padding(contentPadding),
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -233,7 +231,7 @@ private fun StatusNotice(status: ListenStatus, onOpenSettings: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .semantics { liveRegion = LiveRegionMode.Polite },
-        shape = RoundedCornerShape(18.dp),
+        shape = MaterialTheme.shapes.large,
         color = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface,
     ) {
@@ -285,7 +283,7 @@ private fun HeardLine(text: String, latest: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .semantics { contentDescription = description },
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         color = if (latest) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = if (latest) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
     ) {
@@ -332,14 +330,14 @@ private fun ListenControls(listening: Boolean, canClear: Boolean, onToggleListen
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (canClear) {
-            OutlinedButton(onClick = onClear, modifier = Modifier.heightIn(min = 52.dp)) {
+            OutlinedButton(shape = MaterialTheme.shapes.small, onClick = onClear, modifier = Modifier.heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.listen_clear))
             }
         }
         Button(
             onClick = onToggleListening,
             modifier = Modifier.heightIn(min = 56.dp),
-            shape = CircleShape,
+            shape = MaterialTheme.shapes.small,
             colors = if (listening) {
                 ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.tertiary,

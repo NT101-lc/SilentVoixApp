@@ -62,7 +62,7 @@ class PaletteContrastTest {
     }
 
     @Test
-    fun `the camera stage is readable over its night sky`() {
+    fun `the camera stage is readable over its viewfinder`() {
         assertContrast("stage text", StagePalette.OnInk, StagePalette.Ink, 7f)
         assertContrast("stage muted text", StagePalette.OnInkMuted, StagePalette.Ink, text)
         assertContrast("stage error", StagePalette.Error, StagePalette.Ink, text)
@@ -79,11 +79,12 @@ class PaletteContrastTest {
     }
 
     @Test
-    fun `the palettes are the meadow day and firefly night, not the old clay`() {
-        // Day: green actions on warm paper. Night: a deep blue sky, not brown.
+    fun `colour is reserved for the action, not spread over the page`() {
+        // A green action colour on near-neutral surfaces: the page itself carries no hue.
         with(LightColors.primary) { assertTrue("light primary should be green", green > red && green > blue) }
-        with(LightColors.background) { assertTrue("light background should be warm paper", red >= blue) }
-        with(DarkColors.background) { assertTrue("dark background should be night blue", blue > red) }
-        with(StagePalette.Ink) { assertTrue("stage should be night blue", blue > red) }
+        listOf(LightColors.background, DarkColors.background, LightColors.secondaryContainer, DarkColors.secondaryContainer, StagePalette.Ink)
+            .forEach { assertTrue("$it should be near-neutral", chroma(it) < 0.03f) }
     }
+
+    private fun chroma(color: Color): Float = maxOf(color.red, color.green, color.blue) - minOf(color.red, color.green, color.blue)
 }

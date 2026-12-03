@@ -50,7 +50,6 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -72,15 +71,11 @@ import com.silentvoix.app.ui.history.HistoryScreen
 import com.silentvoix.app.ui.history.HistoryViewModel
 import com.silentvoix.app.ui.home.HomeScreen
 import com.silentvoix.app.ui.home.HomeViewModel
-import com.silentvoix.app.ui.scene.TimeOfDay
-import com.silentvoix.app.ui.scene.paperGrain
-import com.silentvoix.app.ui.scene.skyPalette
 import com.silentvoix.app.ui.settings.SettingsScreen
 import com.silentvoix.app.ui.speak.SpeakScreen
 import com.silentvoix.app.ui.speak.SpeakViewModel
 import com.silentvoix.app.ui.theme.SilentVoixTheme
 import com.silentvoix.app.ui.translate.TranslateScreen
-import java.time.LocalTime
 import kotlinx.coroutines.launch
 
 /**
@@ -168,13 +163,8 @@ fun SilentVoixApp() {
     // Asks the server who this is on start (and when the token changes).
     LaunchedEffect(session?.token) { app.refreshAccount() }
 
-    // The home and sign-in screens are painted right under the status bar: their icons follow the sky.
-    val skyIsLight = skyPalette(TimeOfDay.from(LocalTime.now().hour)).isLight
     val shownDestination = session?.let { destination.allowedFor(it.account.role) } ?: AppDestination.HOME
-    SilentVoixTheme(
-        themeMode = settings.themeMode,
-        lightStatusBars = if (session == null || shownDestination == AppDestination.HOME) skyIsLight else null,
-    ) {
+    SilentVoixTheme(themeMode = settings.themeMode) {
         if (session == null) {
             AuthScreen(
                 viewModel = rememberViewModel { AuthViewModel(it.authRepository) },
@@ -356,10 +346,8 @@ internal fun AppShell(
             }
         },
     ) {
-        // Transparent over the navigation scaffold's page colour, with paper grain between the two.
-        val grainInk = MaterialTheme.colorScheme.onBackground
+        // Transparent over the navigation scaffold's page colour.
         Scaffold(
-            modifier = Modifier.paperGrain(ink = grainInk, alpha = if (grainInk.luminance() > 0.5f) 0.05f else 0.06f),
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             contentWindowInsets = contentInsets,

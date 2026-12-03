@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +36,7 @@ fun <T> SegmentedControl(
 ) {
     Row(
         modifier = modifier
-            .clip(CircleShape)
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(4.dp)
             .selectableGroup(),
@@ -53,7 +52,7 @@ fun <T> SegmentedControl(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 44.dp)
-                    .clip(CircleShape)
+                    .clip(MaterialTheme.shapes.small)
                     .background(container)
                     .selectable(selected = isSelected, onClick = { onSelect(option) }, role = Role.RadioButton)
                     .padding(horizontal = 12.dp),

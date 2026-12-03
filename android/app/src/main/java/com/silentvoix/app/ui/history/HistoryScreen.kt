@@ -55,7 +55,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.silentvoix.app.R
-import com.silentvoix.app.ui.scene.skyWash
 import com.silentvoix.app.domain.history.EntryDay
 import com.silentvoix.app.domain.history.HistoryEntry
 import com.silentvoix.app.domain.history.entryDay
@@ -165,7 +164,6 @@ internal fun HistoryContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .skyWash()
             .padding(contentPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -467,7 +465,7 @@ private fun MessageState(
             Button(
                 onClick = onAction,
                 modifier = Modifier.heightIn(min = 56.dp),
-                shape = CircleShape,
+                shape = MaterialTheme.shapes.small,
             ) {
                 Text(action)
             }

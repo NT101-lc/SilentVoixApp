@@ -1,13 +1,16 @@
 package com.silentvoix.app.ui.auth
 
+import androidx.compose.foundation.background
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +19,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -26,7 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -43,10 +44,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -61,7 +60,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.silentvoix.app.R
@@ -70,11 +68,6 @@ import com.silentvoix.app.domain.auth.Session
 import com.silentvoix.app.ui.common.SegmentedControl
 import com.silentvoix.app.ui.common.apiErrorMessage
 import com.silentvoix.app.ui.common.formErrorMessage
-import com.silentvoix.app.ui.common.pullUp
-import com.silentvoix.app.ui.scene.SkyScene
-import com.silentvoix.app.ui.scene.TimeOfDay
-import com.silentvoix.app.ui.scene.skyPalette
-import java.time.LocalTime
 
 enum class AuthMode { SIGN_IN, REGISTER }
 
@@ -105,10 +98,7 @@ fun AuthScreen(viewModel: AuthViewModel, onSignedIn: (Session) -> Unit, notice: 
     )
 }
 
-/**
- * The painted countryside for the time of day, the app's name written on its sky, and a paper card
- * resting on the meadow with the form.
- */
+/** The app's name and what it is for, then the form on a plain card. */
 @Composable
 fun AuthContent(
     mode: AuthMode,
@@ -119,60 +109,44 @@ fun AuthContent(
     serverError: String?,
     submitting: Boolean,
     onSubmit: () -> Unit,
-    time: TimeOfDay = TimeOfDay.from(LocalTime.now().hour),
 ) {
-    val sky = skyPalette(time)
     val insets = WindowInsets.safeDrawing.asPaddingValues()
-    val scroll = rememberScrollState()
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val sceneHeight = if (maxHeight < 640.dp) 250.dp else 320.dp
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        val top = if (maxHeight < 640.dp) 32.dp else 72.dp
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .imePadding()
-                .verticalScroll(scroll),
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                Modifier
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 480.dp)
                     .fillMaxWidth()
-                    .height(insets.calculateTopPadding() + sceneHeight),
+                    .padding(top = insets.calculateTopPadding() + top, start = 24.dp, end = 24.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                SkyScene(
-                    time = time,
-                    parallax = { scroll.value.toFloat() },
-                    fadeInto = MaterialTheme.colorScheme.background,
-                    modifier = Modifier.matchParentSize(),
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.semantics { heading() },
                 )
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = insets.calculateTopPadding() + 36.dp, start = 24.dp, end = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.displayMedium,
-                        color = sky.onSky,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    // A wash of sky behind the line keeps it readable over clouds and the sun.
-                    Surface(shape = CircleShape, color = sky.skyTop.copy(alpha = 0.72f), contentColor = sky.onSky) {
-                        Text(
-                            text = stringResource(R.string.auth_tagline),
-                            style = MaterialTheme.typography.titleSmall,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
-                        )
-                    }
-                }
+                Text(
+                    text = stringResource(R.string.auth_tagline),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Column(
                 modifier = Modifier
                     .widthIn(max = 480.dp)
                     .fillMaxWidth()
-                    .pullUp(72.dp)
                     .padding(horizontal = 20.dp)
                     .navigationBarsPadding()
                     .padding(bottom = 24.dp),
@@ -226,10 +200,10 @@ private fun FormCard(
     val registering = mode == AuthMode.REGISTER
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = 6.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier
@@ -301,6 +275,7 @@ private fun FormCard(
                 ErrorBanner(serverError.orEmpty())
             }
             Button(
+                shape = MaterialTheme.shapes.small,
                 onClick = {
                     focus.clearFocus()
                     onSubmit()

@@ -19,18 +19,8 @@ val BeVietnamPro = FontFamily(
     Font(R.font.be_vietnam_pro_bold, FontWeight.Bold),
 )
 
-/**
- * Lora (SIL OFL, licence in assets/licenses) for display and headline text: a soft, bookish serif
- * that gives titles a storybook voice. Its static weights cover every Vietnamese diacritic.
- */
-val Lora = FontFamily(
-    Font(R.font.lora_medium, FontWeight.Medium),
-    Font(R.font.lora_semibold, FontWeight.SemiBold),
-    Font(R.font.lora_bold, FontWeight.Bold),
-)
-
-private fun style(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0, family: FontFamily = BeVietnamPro) = TextStyle(
-    fontFamily = family,
+private fun style(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
+    fontFamily = BeVietnamPro,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = weight,
@@ -38,28 +28,28 @@ private fun style(size: Int, line: Int, weight: FontWeight, tracking: Double = 0
 )
 
 /**
- * Serif headlines (Lora) over a roomy sans body (Be Vietnam Pro): titles read like a picture book,
- * everything you act on stays plain. Line heights are generous because Vietnamese stacks marks
- * above and below the x-height; body sizes sit above the Material defaults so the copy reads at
- * arm's length.
+ * One family throughout (Be Vietnam Pro), with hierarchy from size and weight alone: no display
+ * serif, no oversized headlines. Line heights stay generous because Vietnamese stacks marks above
+ * and below the x-height, and body sizes sit a step above the Material defaults so the copy reads
+ * at arm's length when the phone is held out to another person.
  */
 internal val SilentVoixTypography = Typography(
-    displayLarge = style(52, 64, FontWeight.SemiBold, -0.8, Lora),
-    displayMedium = style(42, 54, FontWeight.SemiBold, -0.6, Lora),
-    displaySmall = style(34, 46, FontWeight.SemiBold, -0.4, Lora),
-    headlineLarge = style(30, 42, FontWeight.SemiBold, -0.3, Lora),
-    headlineMedium = style(26, 36, FontWeight.SemiBold, -0.2, Lora),
-    headlineSmall = style(22, 32, FontWeight.SemiBold, -0.1, Lora),
-    titleLarge = style(20, 30, FontWeight.SemiBold, -0.1),
-    titleMedium = style(17, 26, FontWeight.SemiBold),
-    titleSmall = style(15, 22, FontWeight.SemiBold),
-    bodyLarge = style(17, 27, FontWeight.Normal),
-    bodyMedium = style(15, 23, FontWeight.Normal),
-    bodySmall = style(13, 19, FontWeight.Normal),
-    labelLarge = style(15, 21, FontWeight.SemiBold),
-    labelMedium = style(13, 18, FontWeight.Medium),
-    labelSmall = style(12, 16, FontWeight.Medium),
+    displayLarge = style(40, 48, FontWeight.SemiBold, -0.6),
+    displayMedium = style(34, 42, FontWeight.SemiBold, -0.5),
+    displaySmall = style(28, 36, FontWeight.SemiBold, -0.4),
+    headlineLarge = style(26, 34, FontWeight.SemiBold, -0.3),
+    headlineMedium = style(23, 31, FontWeight.SemiBold, -0.2),
+    headlineSmall = style(20, 28, FontWeight.SemiBold, -0.1),
+    titleLarge = style(18, 26, FontWeight.SemiBold),
+    titleMedium = style(16, 24, FontWeight.Medium),
+    titleSmall = style(14, 20, FontWeight.Medium),
+    bodyLarge = style(17, 26, FontWeight.Normal),
+    bodyMedium = style(15, 22, FontWeight.Normal),
+    bodySmall = style(13, 18, FontWeight.Normal),
+    labelLarge = style(14, 20, FontWeight.Medium),
+    labelMedium = style(12, 16, FontWeight.Medium),
+    labelSmall = style(11, 16, FontWeight.Medium),
 )
 
-/** Small all-caps eyebrow used above section content. */
-internal val EyebrowStyle = style(12, 16, FontWeight.Bold, 1.2)
+/** Small all-caps label used above section content. */
+internal val EyebrowStyle = style(11, 16, FontWeight.Medium, 0.8)

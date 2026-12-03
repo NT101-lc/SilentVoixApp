@@ -123,8 +123,8 @@ Android (`android/`):
   shows the account (sign out with confirmation) and a feedback form for everyone. The app opens on Trang
   chủ. The camera starts only from Dịch's start button or the home screen's "Mở camera" action
   (`startRequested` on `TranslateScreen`); never on launch.
-- Real: home dashboard (`ui/home/HomeScreen.kt`, stateless `HomeContent`): greeting and date, a
-  light/dark toggle, the hero action, stat tiles and a 7-day bar chart from
+- Real: home dashboard (`ui/home/HomeScreen.kt`, stateless `HomeContent`): date and greeting, a
+  light/dark toggle, the hero action, a row of three numbers and a 7-day bar chart from
   `domain/history/HistoryStats.kt` (`historyStats`: today, total, favourites, week, streak, top
   phrase), the gesture catalogue (`recognition/GesturePhrases.kt`: `SupportedGestures`, each with
   a drawn `HandPose.glyph`), and the latest phrases. Everything is derived from the device's
@@ -167,35 +167,29 @@ Android (`android/`):
   `HistoryViewModel`. Room schemas
   are exported to `android/app/schemas/` and committed: bump the version and add a migration
   when the entity changes.
-- UI: Lora and Be Vietnam Pro (both OFL, `res/font`, licences in `assets/licenses`). Translate is
+- UI: a calm utility look. Be Vietnam Pro (OFL, `res/font`, licence in `assets/licenses`) for all
+  text; hierarchy comes from size and weight, no display serif. Translate is
   `TranslateScreen` (stateful: session, permission, camera) over a stateless `TranslateContent`
   with a `camera` slot; live captions sit inside the camera stage, controls are a camera-style
   bar (replay / start-stop / auto-speak), and a full-screen caption view is for showing the other
   person. The stage draws the hand's skeleton over the preview: `recognition/HandPose` turns the
   model's landmarks (reported in the unrotated sensor image's frame) upright and maps them onto
-  the centre-cropped, possibly mirrored preview. Palette (`ui/theme/Color.kt`): a hand-painted
-  countryside look (inspired by Japanese animated films; no studio characters or artwork). Day:
-  forest-green primary (the one action colour), sky-blue secondary, tile-red tertiary (favourites,
-  rewards) on warm paper. Night: deep-blue sky, leaf green, lantern orange. The stage
-  (`StagePalette`) is a night sky with firefly-green guides, the same in light and dark. `PaletteContrastTest` checks every text/background
-  pair in both schemes against WCAG AA (`ui/theme/Contrast.kt`). Type: Lora (OFL) for display and
-  headline styles, Be Vietnam Pro for everything else. `SilentVoixTheme` eases every scheme colour when the
-  theme changes, and takes `lightStatusBars` so the home screen's icons follow its sky.
-- Scenes (`ui/scene/`): pure, tested model (`Sky.kt`: `TimeOfDay.from(hour)`, `skyPalette`,
-  whose `onSky` text is checked for contrast; `SceneLayout.kt`: seeded clouds, stars, fireflies,
-  hill ridges, `sunPosition`; `LeafBurst.kt`) and drawing (`SkyScene`: the home header, painted for
-  the real time of day with drifting clouds, parallax hills on scroll, swaying grass, fireflies at
-  night; `NightStage` for the idle camera; `Modifier.skyWash()` behind other screens' titles;
-  `Modifier.paperGrain()` on the scaffold; `LeafBurstEffect`). Scene time runs from
-  `rememberSceneClock` at ~30 fps and is read only while drawing. `rememberShouldAnimate()`
-  freezes ambient motion when system animations are off. Tabs cross-fade and slide by direction
-  (`AnimatedContent` in `SilentVoixApp`); cards use `Modifier.pressBounce`; the full-screen caption
-  rises into place; the week chart's bars grow in.
-- Rewards: `domain/progress/Milestones.kt` (streaks of 3/7/30 days, 10/50/100 phrases; only the
-  rarest new one is shown, and all reached ones are then recorded) drives a celebration card with
-  falling leaves on Home; celebrated milestones are stored in `AppSettings.celebratedMilestones`.
-  Saving a phrase on Speak throws a few leaves from the button. `HistoryContent` is the stateless History screen (day-grouped rows, clear-all behind a
-  confirmation). Shared pieces:
+  the centre-cropped, possibly mirrored preview. Palette (`ui/theme/Color.kt`): near-neutral grey
+  surfaces in both schemes, one deep green primary (the only action colour); secondary is neutral
+  on purpose and the muted red tertiary is kept for favourites. The stage (`StagePalette`) is a
+  near-black viewfinder with a pale green guide, the same in light and dark. Shapes
+  (`ui/theme/Shapes.kt`) are 4/8/10/12/16dp; filled and outlined buttons pass
+  `shape = MaterialTheme.shapes.small` (Material's default button is a pill). Cards are white with
+  a 1dp `outlineVariant` border rather than tinted fills or shadows. `PaletteContrastTest` checks
+  every text/background pair in both schemes against WCAG AA (`ui/theme/Contrast.kt`) and that the
+  page surfaces stay neutral. `SilentVoixTheme` eases every scheme colour when the theme changes.
+  Motion is functional only: tab transitions (`AnimatedContent` in `SilentVoixApp`), a slight
+  `Modifier.pressBounce` on tappable cards, the full-screen caption rising into place, and the week
+  chart's bars growing in. No illustrated scenes, paper texture or confetti.
+- Milestones: `domain/progress/Milestones.kt` (streaks of 3/7/30 days, 10/50/100 phrases; only the
+  rarest new one is shown, and all reached ones are then recorded) drives a quiet dismissible card on
+  Home; celebrated milestones are stored in `AppSettings.celebratedMilestones`. `HistoryContent` is
+  the stateless History screen (day-grouped rows, clear-all behind a confirmation). Shared pieces:
   `ui/common/ScreenHeader`, `SegmentedControl`. Server status lives on the admin tab only.
 - Screenshot renders (design review, not regression tests): `app/src/test/.../screenshots/`,
   Roborazzi + Robolectric (SDK 35), excluded from normal runs and CI. Render with
@@ -206,8 +200,7 @@ Android (`android/`):
   `SpeechController`, `ListenSession`, the DataStore settings and phrase repositories (against real DataStore files),
   the ViewModels (`AppViewModel`, `AuthViewModel`, `AdminViewModel`, `ListenViewModel`, with fakes and
   `kotlinx-coroutines-test`),
-  `HistoryUiState`, `historyStats`, history day labels, palette contrast, the scene model, leaf
-  bursts, motion settings, milestones, the auth form, `ApiError`, `SessionStore`, `SessionRefresh`,
+  `HistoryUiState`, `historyStats`, history day labels, palette contrast, milestones, the auth form, `ApiError`, `SessionStore`, `SessionRefresh`,
   role-based tabs, user search, and `SilentVoixApi` against a scripted transport (Robolectric for
   `org.json`): `./gradlew testDebugUnitTest`.
 

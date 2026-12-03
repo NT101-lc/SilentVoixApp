@@ -71,7 +71,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.silentvoix.app.BuildConfig
 import com.silentvoix.app.R
-import com.silentvoix.app.ui.scene.skyWash
 import com.silentvoix.app.domain.admin.FeedbackKind
 import com.silentvoix.app.domain.auth.Account
 import com.silentvoix.app.ui.admin.RolePill
@@ -109,7 +108,6 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .skyWash()
             .padding(contentPadding)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -389,6 +387,7 @@ private fun SpeechStatusRow(status: SpeechStatus, onPreview: () -> Unit) {
         }
         when {
             status == SpeechStatus.Ready -> FilledTonalButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = onPreview,
                 modifier = Modifier.heightIn(min = 48.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(
@@ -401,6 +400,7 @@ private fun SpeechStatusRow(status: SpeechStatus, onPreview: () -> Unit) {
                 Text(stringResource(R.string.settings_speech_preview))
             }
             status == SpeechStatus.Unavailable(SpeechUnavailableReason.LANGUAGE_MISSING) -> OutlinedButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = {
                     try {
                         context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
@@ -535,6 +535,7 @@ private fun FeedbackForm(sending: Boolean, sentCount: Int, onSend: (FeedbackKind
             modifier = Modifier.fillMaxWidth(),
         )
         Button(
+            shape = MaterialTheme.shapes.small,
             onClick = { onSend(kind, message.trim()) },
             enabled = message.isNotBlank() && !sending,
             modifier = Modifier

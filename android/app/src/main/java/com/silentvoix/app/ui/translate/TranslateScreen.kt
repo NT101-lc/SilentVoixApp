@@ -87,7 +87,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.silentvoix.app.R
-import com.silentvoix.app.ui.scene.NightStage
 import com.silentvoix.app.recognition.HandPose
 import com.silentvoix.app.recognition.Recognition
 import com.silentvoix.app.recognition.RecognitionFailure
@@ -335,7 +334,7 @@ private fun StatusChip(status: SessionStatus) {
         label = "chip",
     )
     Surface(
-        shape = CircleShape,
+        shape = MaterialTheme.shapes.small,
         color = container,
         contentColor = when (tone) {
             ChipTone.Neutral -> MaterialTheme.colorScheme.onSurface
@@ -396,7 +395,7 @@ private fun CaptureStage(
         animationSpec = infiniteRepeatable(tween(durationMillis = 1_800), RepeatMode.Reverse),
         label = "breath",
     )
-    val shape = RoundedCornerShape(28.dp)
+    val shape = MaterialTheme.shapes.extraLarge
 
     Box(
         modifier = modifier
@@ -404,11 +403,7 @@ private fun CaptureStage(
             .background(StagePalette.Ink)
             .border(1.dp, StagePalette.InkEdge, shape),
     ) {
-        if (session.isRunning) {
-            camera(Modifier.fillMaxSize())
-        } else {
-            NightStage(dimmed = blocking, modifier = Modifier.fillMaxSize())
-        }
+        if (session.isRunning) camera(Modifier.fillMaxSize())
 
         HandFramingGuide(
             color = guideColor,
@@ -710,6 +705,7 @@ private fun StageMessage(
         }
         if (status == SessionStatus.PermissionDenied) {
             OutlinedButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = onOpenSettings,
                 modifier = Modifier.heightIn(min = 48.dp),
                 border = BorderStroke(1.dp, StagePalette.OnInk.copy(alpha = 0.4f)),

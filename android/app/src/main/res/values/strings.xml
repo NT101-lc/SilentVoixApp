@@ -81,7 +81,6 @@
     <string name="home_date">%1$s, %2$d tháng %3$d</string>
     <string name="home_theme_to_dark">Chuyển sang giao diện tối</string>
     <string name="home_theme_to_light">Chuyển sang giao diện sáng</string>
-    <string name="home_hero_eyebrow">Dịch ký hiệu</string>
     <string name="home_hero_title">Ký hiệu thành lời nói</string>
     <string name="home_hero_body">Camera chỉ bật khi bạn nhấn nút và hình ảnh không rời khỏi máy.</string>
     <string name="home_hero_action">Mở camera</string>

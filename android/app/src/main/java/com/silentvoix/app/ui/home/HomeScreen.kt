@@ -1,32 +1,27 @@
 package com.silentvoix.app.ui.home
 
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.silentvoix.app.domain.progress.Milestone
-import com.silentvoix.app.ui.common.pullUp
 import com.silentvoix.app.ui.common.pressBounce
-import com.silentvoix.app.ui.scene.LeafBurstEffect
-import com.silentvoix.app.ui.scene.NightStage
-import com.silentvoix.app.ui.scene.SkyPalette
-import com.silentvoix.app.ui.scene.SkyScene
-import com.silentvoix.app.ui.scene.TimeOfDay
-import com.silentvoix.app.ui.scene.skyPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.horizontalScroll
@@ -34,12 +29,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,14 +41,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -65,16 +53,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -102,7 +84,6 @@ import com.silentvoix.app.recognition.SupportedGestures
 import com.silentvoix.app.ui.common.HandGlyph
 import com.silentvoix.app.ui.common.SectionLabel
 import com.silentvoix.app.ui.common.rememberHapticTap
-import com.silentvoix.app.ui.theme.EyebrowStyle
 import com.silentvoix.app.ui.theme.StagePalette
 import java.time.Instant
 import java.time.LocalDate
@@ -175,7 +156,7 @@ fun HomeScreen(
     )
 }
 
-/** Stateless dashboard; [nowMillis] and [zone] decide the scene, greeting and "today" so screenshots are stable. */
+/** Stateless dashboard; [nowMillis] and [zone] decide the greeting and "today" so screenshots are stable. */
 @Composable
 internal fun HomeContent(
     entries: List<HistoryEntry>,
@@ -193,7 +174,6 @@ internal fun HomeContent(
 ) {
     val stats = remember(entries, nowMillis, zone) { historyStats(entries, nowMillis, zone) }
     val now = remember(nowMillis, zone) { Instant.ofEpochMilli(nowMillis).atZone(zone) }
-    val time = TimeOfDay.from(now.hour)
     val scroll = rememberScrollState()
 
     val hero: @Composable () -> Unit = { HeroCard(onStart = onStartTranslate) }
@@ -221,17 +201,10 @@ internal fun HomeContent(
         )
     }
 
-    // The scene runs edge to edge under the status bar; everything else keeps the scaffold's insets.
-    val layoutDirection = LocalLayoutDirection.current
-    val topInset = contentPadding.calculateTopPadding()
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .padding(
-                start = contentPadding.calculateStartPadding(layoutDirection),
-                end = contentPadding.calculateEndPadding(layoutDirection),
-                bottom = contentPadding.calculateBottomPadding(),
-            ),
+            .padding(contentPadding),
     ) {
         val twoColumns = maxWidth >= TwoColumnMinWidth
         val gestures: @Composable () -> Unit = {
@@ -243,53 +216,27 @@ internal fun HomeContent(
                 .verticalScroll(scroll),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(topInset + if (twoColumns) SceneHeightWide else SceneHeight),
-            ) {
-                SkyScene(
-                    time = time,
-                    parallax = { scroll.value.toFloat() },
-                    fadeInto = MaterialTheme.colorScheme.background,
-                    modifier = Modifier.matchParentSize(),
-                )
-                Header(
-                    hour = now.hour,
-                    date = now.toLocalDate(),
-                    sky = skyPalette(time),
-                    isDarkTheme = isDarkTheme,
-                    onToggleTheme = onToggleTheme,
-                    modifier = Modifier
-                        .widthIn(max = if (twoColumns) 1120.dp else 640.dp)
-                        .fillMaxWidth()
-                        .align(Alignment.TopCenter)
-                        .padding(start = PagePadding, end = PagePadding, top = topInset + 14.dp),
-                )
-            }
             Column(
                 modifier = Modifier
                     .widthIn(max = if (twoColumns) 1120.dp else 640.dp)
                     .fillMaxWidth()
-                    // The first card sits on the meadow, overlapping the bottom of the scene.
-                    .pullUp(CardOverlap)
-                    .padding(start = PagePadding, end = PagePadding, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(22.dp),
+                    .padding(start = PagePadding, end = PagePadding, top = 12.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
+                Header(
+                    hour = now.hour,
+                    date = now.toLocalDate(),
+                    isDarkTheme = isDarkTheme,
+                    onToggleTheme = onToggleTheme,
+                )
                 if (twoColumns) {
                     Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                             hero()
                             speak()
                             gestures()
                         }
-                        // Starts below the meadow: only the hero card rests on the scene.
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .padding(top = CardOverlap),
-                            verticalArrangement = Arrangement.spacedBy(22.dp),
-                        ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                             cheer()
                             activity()
                             recent()
@@ -310,16 +257,11 @@ internal fun HomeContent(
     }
 }
 
-private val SceneHeight = 300.dp
-private val SceneHeightWide = 260.dp
-private val CardOverlap = 64.dp
-
-/** A greeting for the time of day over today's date, written on the sky, with the light/dark switch. */
+/** Today's date over a greeting for the time of day, with the light/dark switch. */
 @Composable
 private fun Header(
     hour: Int,
     date: LocalDate,
-    sky: SkyPalette,
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
     modifier: Modifier = Modifier,
@@ -334,26 +276,19 @@ private fun Header(
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = stringResource(R.string.home_date, weekday, date.dayOfMonth, date.monthValue).uppercase(),
-                style = EyebrowStyle,
-                color = sky.onSky,
+                text = stringResource(R.string.home_date, weekday, date.dayOfMonth, date.monthValue),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = stringResource(greeting),
-                style = MaterialTheme.typography.displaySmall,
-                color = sky.onSky,
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.semantics { heading() },
             )
         }
         // The icon shows where a tap leads: the moon while the app is light, the sun while dark.
-        FilledTonalIconButton(
-            onClick = onToggleTheme,
-            modifier = Modifier.size(48.dp),
-            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = sky.onSky.copy(alpha = 0.16f),
-                contentColor = sky.onSky,
-            ),
-        ) {
+        IconButton(onClick = onToggleTheme, modifier = Modifier.size(48.dp)) {
             Icon(
                 imageVector = ImageVector.vectorResource(
                     if (isDarkTheme) R.drawable.ic_light_mode else R.drawable.ic_dark_mode,
@@ -366,51 +301,35 @@ private fun Header(
     }
 }
 
-/**
- * The screen's main action, on a paper card resting on the meadow: the hand in a little night
- * sky, what the camera does, and the button that opens it.
- */
+/** The screen's main action: what the camera does, and the button that opens it. */
 @Composable
 private fun HeroCard(onStart: () -> Unit) {
-    val press = remember { MutableInteractionSource() }
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = 10.dp,
-    ) {
+    OutlinedCard {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(84.dp)
-                        .clip(MaterialTheme.shapes.large)
+                        .size(56.dp)
+                        .clip(MaterialTheme.shapes.medium)
                         .background(StagePalette.Ink),
                 ) {
-                    NightStage(dimmed = false, modifier = Modifier.matchParentSize())
                     HandGlyph(
                         pose = HandPose.OpenPalm,
                         bone = StagePalette.Guide,
                         joint = StagePalette.OnInk,
-                        strokeWidth = 2.dp,
+                        strokeWidth = 1.5.dp,
                         modifier = Modifier
                             .matchParentSize()
-                            .padding(10.dp),
+                            .padding(6.dp),
                     )
                 }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = stringResource(R.string.home_hero_eyebrow).uppercase(),
-                        style = EyebrowStyle,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = stringResource(R.string.home_hero_title),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
@@ -422,22 +341,48 @@ private fun HeroCard(onStart: () -> Unit) {
             }
             Button(
                 onClick = onStart,
-                interactionSource = press,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .pressBounce(press),
-                shape = CircleShape,
+                    .heightIn(min = 52.dp),
+                shape = MaterialTheme.shapes.small,
             ) {
-                Icon(ImageVector.vectorResource(R.drawable.ic_videocam), contentDescription = null)
+                Icon(ImageVector.vectorResource(R.drawable.ic_videocam), contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.home_hero_action), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.home_hero_action), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
 }
 
-/** A small congratulation for [milestone], with leaves thrown up as it appears. */
+/** A plain card: white on the page, a hairline instead of a shadow or a fill colour. */
+@Composable
+private fun OutlinedCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val shape = MaterialTheme.shapes.large
+    val color = MaterialTheme.colorScheme.surfaceContainerLowest
+    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    if (onClick == null) {
+        Surface(modifier = modifier.fillMaxWidth(), shape = shape, color = color, border = border, content = content)
+    } else {
+        val press = remember { MutableInteractionSource() }
+        Surface(
+            onClick = onClick,
+            interactionSource = press,
+            modifier = modifier
+                .fillMaxWidth()
+                .pressBounce(press),
+            shape = shape,
+            color = color,
+            border = border,
+            content = content,
+        )
+    }
+}
+
+/** A quiet note when [milestone] is reached, with a way to put it away. */
 @Composable
 private fun CelebrationCard(milestone: Milestone, onDismiss: () -> Unit) {
     val (title, body) = when (milestone) {
@@ -448,164 +393,107 @@ private fun CelebrationCard(milestone: Milestone, onDismiss: () -> Unit) {
         Milestone.TOTAL_50 -> R.string.milestone_total_50_title to R.string.milestone_total_50_body
         Milestone.TOTAL_100 -> R.string.milestone_total_100_title to R.string.milestone_total_100_body
     }
-    val leafColors = listOf(
-        MaterialTheme.colorScheme.primary,
-        MaterialTheme.colorScheme.tertiary,
-        Color(0xFF9CCB7A),
-        Color(0xFFF2C14E),
-    )
-    Box(contentAlignment = Alignment.TopCenter) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    OutlinedCard(modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.padding(start = 18.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(text = stringResource(title), style = MaterialTheme.typography.headlineSmall)
-                    Text(text = stringResource(body), style = MaterialTheme.typography.bodyMedium)
-                }
-                TextButton(
-                    onClick = onDismiss,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onTertiaryContainer),
-                ) {
-                    Text(stringResource(R.string.milestone_dismiss))
-                }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.milestone_dismiss)) }
         }
-        // Outside the card's clip, so the leaves fly over the page.
-        LeafBurstEffect(trigger = milestone.ordinal + 1, colors = leafColors, modifier = Modifier.size(1.dp))
     }
 }
 
-/** The other way to be heard: type or pick a phrase. A quieter card than the hero, in honey. */
+/** The other way to be heard: type or pick a phrase. A quieter row than the hero. */
 @Composable
 private fun SpeakCard(onClick: () -> Unit) {
-    val press = remember { MutableInteractionSource() }
-    Surface(
-        onClick = onClick,
-        interactionSource = press,
-        modifier = Modifier
-            .fillMaxWidth()
-            .pressBounce(press),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-    ) {
+    OutlinedCard(onClick = onClick) {
         Row(
-            modifier = Modifier.padding(start = 16.dp, end = 18.dp, top = 16.dp, bottom = 16.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.secondary),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_chat),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondary,
-                )
-            }
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_chat),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(text = stringResource(R.string.home_speak_title), style = MaterialTheme.typography.titleMedium)
-                Text(text = stringResource(R.string.home_speak_body), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = stringResource(R.string.home_speak_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
 
-/** Three headline numbers and the week's bar chart. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Three headline numbers and the week's bar chart, in one card. */
 @Composable
 private fun ActivitySection(stats: HistoryStats, today: LocalDate) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionLabel(text = stringResource(R.string.home_section_activity), modifier = Modifier.padding(start = 4.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(
-                label = stringResource(R.string.home_stat_today),
-                value = stats.today,
-                container = MaterialTheme.colorScheme.primaryContainer,
-                content = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.weight(1f),
-            )
-            StatTile(
-                label = stringResource(R.string.home_stat_total),
-                value = stats.total,
-                container = MaterialTheme.colorScheme.secondaryContainer,
-                content = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.weight(1f),
-            )
-            StatTile(
-                label = stringResource(R.string.home_stat_favourites),
-                value = stats.favourites,
-                container = MaterialTheme.colorScheme.tertiaryContainer,
-                content = MaterialTheme.colorScheme.onTertiaryContainer,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ) {
-            Column(
-                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.home_week_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier
-                            .weight(1f)
-                            .semantics { heading() },
-                    )
-                    Text(
-                        text = stringResource(R.string.home_week_total, stats.weekTotal),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        SectionLabel(text = stringResource(R.string.home_section_activity))
+        OutlinedCard {
+            Column {
+                Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                    StatCell(stringResource(R.string.home_stat_today), stats.today, Modifier.weight(1f))
+                    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    StatCell(stringResource(R.string.home_stat_total), stats.total, Modifier.weight(1f))
+                    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    StatCell(stringResource(R.string.home_stat_favourites), stats.favourites, Modifier.weight(1f))
                 }
-                if (stats.weekTotal == 0) {
-                    Text(
-                        text = stringResource(R.string.home_week_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.home_week_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier
+                                .weight(1f)
+                                .semantics { heading() },
+                        )
+                        Text(
+                            text = stringResource(R.string.home_week_total, stats.weekTotal),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (stats.weekTotal == 0) {
+                        Text(
+                            text = stringResource(R.string.home_week_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        WeekBars(week = stats.week, today = today)
+                    }
+                    val notes = listOfNotNull(
+                        if (stats.streakDays >= 2) stringResource(R.string.home_streak, stats.streakDays) else null,
+                        stats.topPhrase?.let { stringResource(R.string.home_top_phrase, it) },
                     )
-                } else {
-                    WeekBars(week = stats.week, today = today)
-                }
-                if (stats.streakDays >= 2 || stats.topPhrase != null) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (stats.streakDays >= 2) {
-                            Pill(
-                                text = stringResource(R.string.home_streak, stats.streakDays),
-                                container = MaterialTheme.colorScheme.tertiaryContainer,
-                                content = MaterialTheme.colorScheme.onTertiaryContainer,
-                            )
-                        }
-                        stats.topPhrase?.let {
-                            Pill(
-                                text = stringResource(R.string.home_top_phrase, it),
-                                container = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                content = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
+                    if (notes.isNotEmpty()) {
+                        Text(
+                            text = notes.joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -614,35 +502,25 @@ private fun ActivitySection(stats: HistoryStats, today: LocalDate) {
 }
 
 @Composable
-private fun StatTile(label: String, value: Int, container: Color, content: Color, modifier: Modifier = Modifier) {
+private fun StatCell(label: String, value: Int, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.home_stat_description, label, value)
-    Surface(
-        modifier = modifier.clearAndSetSemantics { contentDescription = description },
-        shape = MaterialTheme.shapes.large,
-        color = container,
-        contentColor = content,
+    Column(
+        modifier = modifier
+            .clearAndSetSemantics { contentDescription = description }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
-        Column(modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 14.dp)) {
-            Text(text = value.toString(), style = MaterialTheme.typography.displaySmall, maxLines = 1)
-            Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-@Composable
-private fun Pill(text: String, container: Color, content: Color) {
-    Surface(shape = CircleShape, color = container, contentColor = content) {
+        Text(text = value.toString(), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
         Text(
-            text = text,
+            text = label,
             style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
         )
     }
 }
 
-private val BarAreaHeight = 92.dp
+private val BarAreaHeight = 80.dp
 
 /**
  * Phrases per day for the last week, oldest on the left. One series, so one colour and no legend;
@@ -658,8 +536,8 @@ private fun WeekBars(week: List<DayCount>, today: LocalDate) {
     LaunchedEffect(Unit) {
         growth.forEachIndexed { index, bar ->
             launch {
-                delay(index * 70L)
-                bar.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessLow))
+                delay(index * 30L)
+                bar.animateTo(1f, tween(durationMillis = 360))
             }
         }
     }
@@ -683,7 +561,7 @@ private fun WeekBars(week: List<DayCount>, today: LocalDate) {
                 Box(modifier = Modifier.height(BarAreaHeight), contentAlignment = Alignment.BottomCenter) {
                     Box(
                         modifier = Modifier
-                            .width(26.dp)
+                            .width(16.dp)
                             // An empty day keeps a sliver on the baseline so the week still reads as seven days.
                             .height(
                                 if (day.count == 0) {
@@ -692,7 +570,7 @@ private fun WeekBars(week: List<DayCount>, today: LocalDate) {
                                     maxOf(8.dp, BarAreaHeight * (day.count / max.toFloat())) * growth[index].value.coerceAtLeast(0f)
                                 },
                             )
-                            .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
+                            .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
                             .background(
                                 if (day.count == 0) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.primary,
                             ),
@@ -703,7 +581,7 @@ private fun WeekBars(week: List<DayCount>, today: LocalDate) {
                 Text(
                     text = shortNames[weekdayIndex],
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                    fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (isToday) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -719,7 +597,7 @@ private fun WeekBars(week: List<DayCount>, today: LocalDate) {
 @Composable
 private fun GestureSection(bleed: Dp, onSpeak: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionLabel(text = stringResource(R.string.home_section_gestures), modifier = Modifier.padding(start = 4.dp))
+        SectionLabel(text = stringResource(R.string.home_section_gestures))
         Row(
             modifier = Modifier
                 .layout { measurable, constraints ->
@@ -738,7 +616,6 @@ private fun GestureSection(bleed: Dp, onSpeak: (String) -> Unit) {
             text = stringResource(R.string.home_gestures_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
 }
@@ -748,23 +625,17 @@ private fun GestureCard(gesture: SupportedGesture, onSpeak: (String) -> Unit) {
     val phrase = stringResource(gesture.phraseRes)
     val name = stringResource(gesture.nameRes)
     val description = stringResource(R.string.home_gesture_description, name, phrase)
-    val press = remember { MutableInteractionSource() }
-    Surface(
+    OutlinedCard(
         onClick = { onSpeak(phrase) },
-        interactionSource = press,
         modifier = Modifier
-            .pressBounce(press)
-            .width(150.dp)
+            .width(140.dp)
             .clearAndSetSemantics { contentDescription = description },
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
-        Column(modifier = Modifier.padding(8.dp)) {
+        Column(modifier = Modifier.padding(6.dp)) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(122.dp)
+                    .height(104.dp)
                     .clip(MaterialTheme.shapes.medium)
                     .background(StagePalette.Ink),
             ) {
@@ -777,7 +648,7 @@ private fun GestureCard(gesture: SupportedGesture, onSpeak: (String) -> Unit) {
                         .padding(4.dp),
                 )
             }
-            Column(modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 6.dp)) {
+            Column(modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 4.dp)) {
                 Text(text = phrase, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     text = name,
@@ -804,26 +675,19 @@ private fun RecentSection(
         Row(modifier = Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(
                 text = stringResource(R.string.home_section_recent),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 4.dp),
+                modifier = Modifier.weight(1f),
             )
             if (entries.isNotEmpty()) {
                 TextButton(onClick = onOpenHistory) { Text(stringResource(R.string.home_recent_all)) }
             }
         }
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ) {
+        OutlinedCard {
             if (entries.isEmpty()) {
                 Text(
                     text = stringResource(R.string.home_recent_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(18.dp),
+                    modifier = Modifier.padding(16.dp),
                 )
             } else {
                 Column {
@@ -831,8 +695,8 @@ private fun RecentSection(
                         RecentRow(entry = entry, nowMillis = nowMillis, zone = zone, onSpeak = onSpeak)
                         if (index < entries.lastIndex) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(start = 18.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                                modifier = Modifier.padding(start = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant,
                             )
                         }
                     }
@@ -853,8 +717,8 @@ private fun RecentRow(entry: HistoryEntry, nowMillis: Long, zone: ZoneId, onSpea
     val replayDescription = stringResource(R.string.history_replay_description, entry.text)
     Row(
         modifier = Modifier
-            .heightIn(min = 68.dp)
-            .padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+            .heightIn(min = 64.dp)
+            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
@@ -863,20 +727,17 @@ private fun RecentRow(entry: HistoryEntry, nowMillis: Long, zone: ZoneId, onSpea
                 .semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(text = entry.text, style = MaterialTheme.typography.titleMedium)
+            Text(text = entry.text, style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = "$day · ${time.format(TimeFormat)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        FilledTonalIconButton(
+        IconButton(
             onClick = { onSpeak(entry.text) },
             modifier = Modifier.semantics { contentDescription = replayDescription },
-            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
+            colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
         ) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_volume_up),

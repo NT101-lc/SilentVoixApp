@@ -47,7 +47,7 @@ fun SpeakingPill(playback: SpeechPlayback, modifier: Modifier = Modifier) {
         exit = fadeOut() + slideOutVertically { -it },
     ) {
         Surface(
-            shape = CircleShape,
+            shape = MaterialTheme.shapes.small,
             color = MaterialTheme.colorScheme.inverseSurface,
             contentColor = MaterialTheme.colorScheme.inverseOnSurface,
             shadowElevation = 6.dp,

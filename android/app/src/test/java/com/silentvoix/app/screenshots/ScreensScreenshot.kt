@@ -50,7 +50,6 @@ import com.silentvoix.app.ui.admin.Loadable
 import com.silentvoix.app.ui.auth.AuthContent
 import com.silentvoix.app.ui.auth.AuthForm
 import com.silentvoix.app.ui.auth.AuthMode
-import com.silentvoix.app.ui.scene.TimeOfDay
 import com.silentvoix.app.ui.common.FullscreenCaption
 import com.silentvoix.app.ui.history.HistoryContent
 import com.silentvoix.app.ui.history.HistoryFilter
@@ -148,9 +147,6 @@ class ScreensScreenshot {
     )
 
     @Test fun homeLight() = shot("home_light") { Home() }
-    @Test fun homeDawn() = shot("home_dawn_light") { Home(hour = 6) }
-    @Test fun homeDusk() = shot("home_dusk_light") { Home(hour = 17) }
-    @Test fun homeNightLight() = shot("home_night_light") { Home(hour = 21) }
     @Test fun homeNightDark() = shot("home_night_dark", ThemeMode.DARK) { Home(dark = true, hour = 21) }
     @Test fun homeCelebration() = shot("home_celebration_light") { Home(celebration = Milestone.STREAK_3) }
     @Test fun homeDark() = shot("home_dark", ThemeMode.DARK) { Home(dark = true) }
@@ -216,20 +212,20 @@ class ScreensScreenshot {
     // ---- sign-in -----------------------------------------------------------------------------
 
     @Composable
-    private fun Auth(mode: AuthMode, time: TimeOfDay = TimeOfDay.DAY, error: String? = null, form: AuthForm = AuthForm()) =
+    private fun Auth(mode: AuthMode, error: String? = null, form: AuthForm = AuthForm()) =
         AuthContent(
             mode = mode, onModeChange = {}, form = form, onFormChange = {}, errors = FormErrors(), serverError = error,
-            submitting = false, onSubmit = {}, time = time,
+            submitting = false, onSubmit = {},
         )
 
     @Test fun authSignInLight() = shot("auth_sign_in_light") { Auth(AuthMode.SIGN_IN, form = AuthForm(email = "lan@example.com", password = "secret12")) }
-    @Test fun authSignInNightDark() = shot("auth_sign_in_night_dark", ThemeMode.DARK) { Auth(AuthMode.SIGN_IN, TimeOfDay.NIGHT) }
-    @Test fun authRegisterLight() = shot("auth_register_light") { Auth(AuthMode.REGISTER, TimeOfDay.DUSK) }
+    @Test fun authSignInNightDark() = shot("auth_sign_in_dark", ThemeMode.DARK) { Auth(AuthMode.SIGN_IN) }
+    @Test fun authRegisterLight() = shot("auth_register_light") { Auth(AuthMode.REGISTER) }
     @Test fun authErrorLight() = shot("auth_error_light") {
         AuthContent(
             mode = AuthMode.SIGN_IN, onModeChange = {}, form = AuthForm(email = "lan@"), onFormChange = {},
             errors = FormErrors(email = FormError.EMAIL_INVALID, password = FormError.PASSWORD_MISSING),
-            serverError = "Email hoặc mật khẩu chưa đúng.", submitting = false, onSubmit = {}, time = TimeOfDay.DAWN,
+            serverError = "Email hoặc mật khẩu chưa đúng.", submitting = false, onSubmit = {},
         )
     }
     @Test @Config(qualifiers = "w1280dp-h800dp-xhdpi")

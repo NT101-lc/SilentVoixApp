@@ -1,5 +1,6 @@
 package com.silentvoix.app.ui.speak
 
+import androidx.compose.foundation.BorderStroke
 import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
@@ -45,7 +46,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import com.silentvoix.app.ui.common.pressBounce
-import com.silentvoix.app.ui.scene.LeafBurstEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -67,7 +67,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.silentvoix.app.R
-import com.silentvoix.app.ui.scene.skyWash
 import com.silentvoix.app.domain.phrases.PhraseRepository
 import com.silentvoix.app.ui.common.FullscreenCaptionDialog
 import com.silentvoix.app.ui.common.ScreenHeader
@@ -142,8 +141,6 @@ private fun TalkMode(
     var draft by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf(PhraseCategory.GREETING) }
     var showing by rememberSaveable { mutableStateOf<String?>(null) }
-    // Bumped on every save: a few leaves fly up from the save button.
-    var saveBurst by remember { mutableIntStateOf(0) }
     val tap = rememberHapticTap(hapticsEnabled)
     val keyboard = LocalSoftwareKeyboardController.current
 
@@ -173,7 +170,6 @@ private fun TalkMode(
             tap()
             viewModel.save(draft)
             onSaved()
-            saveBurst++
             draft = ""
             category = PhraseCategory.MINE
         },
@@ -182,7 +178,6 @@ private fun TalkMode(
             viewModel.remove(it)
         },
         contentPadding = contentPadding,
-        saveBurst = saveBurst,
         modeSwitch = modeSwitch,
     )
 }
@@ -198,14 +193,12 @@ internal fun SpeakContent(
     onSave: () -> Unit,
     onRemove: (String) -> Unit,
     contentPadding: PaddingValues,
-    saveBurst: Int = 0,
     modeSwitch: @Composable () -> Unit = {},
 ) {
     val phrases = category.phrasesRes?.let { stringArrayResource(it).toList() } ?: saved
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .skyWash()
             .padding(contentPadding),
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -233,7 +226,6 @@ internal fun SpeakContent(
                     onDraftChange = onDraftChange,
                     onSpeak = { onSpeak(draft) },
                     onSave = onSave,
-                    saveBurst = saveBurst,
                 )
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -265,15 +257,15 @@ private fun Composer(
     onDraftChange: (String) -> Unit,
     onSpeak: () -> Unit,
     onSave: () -> Unit,
-    saveBurst: Int,
 ) {
     val hasText = draft.isNotBlank()
     val label = stringResource(R.string.speak_input_label)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(bottom = 10.dp)) {
             TextField(
@@ -304,18 +296,10 @@ private fun Composer(
                 modifier = Modifier.padding(start = 6.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    TextButton(onClick = onSave, enabled = hasText, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.speak_action_save))
-                    }
-                    LeafBurstEffect(
-                        trigger = saveBurst,
-                        colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, Color(0xFF9CCB7A)),
-                        spread = 56.dp,
-                        modifier = Modifier.size(1.dp),
-                    )
+                TextButton(onClick = onSave, enabled = hasText, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.speak_action_save))
                 }
                 Spacer(Modifier.weight(1f))
                 if (hasText) {
@@ -332,7 +316,7 @@ private fun Composer(
                     onClick = onSpeak,
                     enabled = hasText,
                     modifier = Modifier.heightIn(min = 52.dp),
-                    shape = CircleShape,
+                    shape = MaterialTheme.shapes.small,
                     contentPadding = PaddingValues(start = 18.dp, end = 22.dp),
                 ) {
                     Icon(ImageVector.vectorResource(R.drawable.ic_volume_up), contentDescription = null)
@@ -368,7 +352,7 @@ private fun CategoryPills(selected: PhraseCategory, onSelect: (PhraseCategory) -
             Box(
                 modifier = Modifier
                     .heightIn(min = 44.dp)
-                    .clip(CircleShape)
+                    .clip(MaterialTheme.shapes.small)
                     .background(container)
                     .selectable(selected = isSelected, onClick = { onSelect(category) }, role = Role.RadioButton)
                     .padding(horizontal = 12.dp),
@@ -392,14 +376,15 @@ private fun PhraseTile(phrase: String, urgent: Boolean, onSpeak: () -> Unit, onR
             .pressBounce(press)
             .fillMaxWidth()
             .semantics { contentDescription = speakDescription },
-        shape = RoundedCornerShape(22.dp),
-        color = if (urgent) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.large,
+        color = if (urgent) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = if (urgent) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         contentColor = if (urgent) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface,
     ) {
         Row(
             modifier = Modifier
-                .heightIn(min = 68.dp)
-                .padding(start = 18.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+                .heightIn(min = 60.dp)
+                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(text = phrase, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
