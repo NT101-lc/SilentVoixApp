@@ -1,4 +1,4 @@
-# Build and run image for the SilentVoix backend (used by Railway; works with any Docker host).
+# Build and run image for the SilentVoix backend (used by Render; works with any Docker host).
 # Build context is this directory: docker build -t silentvoix-backend backend-java
 
 FROM eclipse-temurin:21-jdk AS build

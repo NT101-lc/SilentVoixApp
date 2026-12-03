@@ -123,28 +123,32 @@ hand; see the schema doc.
 `database.schemaVersion` in the health response is the applied version. `status` is `UP` only when
 the database is reachable **and** at the newest bundled script.
 
-## Deploying (Railway + Neon)
+## Deploying (Render + Neon)
 
-Live at **https://silentvoixapp-production.up.railway.app** (Railway project `diligent-fulfillment`,
-service `SilentVoixApp`, region asia-southeast1), on Neon's pooled endpoint. Every push to `main` that
-touches `backend-java/` redeploys it; migrations run on start.
+Live at **https://silentvoixapp.onrender.com** (Render web service `silentvoixapp`, region Singapore,
+free instance), on Neon's pooled endpoint. The Android app uses this URL by default. Every push to `main`
+that touches `backend-java/` redeploys it; migrations run on start.
 
 The repository ships the image: `Dockerfile` (JDK 21 build, JRE 21 runtime, non-root user, packages
-without running tests) and `.dockerignore` (keeps `.env` out of the image). Railway no longer reads
-`railway.json`, so the service is configured in Railway itself:
+without running tests) and `.dockerignore` (keeps `.env` out of the image). The service is configured in
+the Render dashboard:
 
 | Setting | Value |
 |---|---|
-| Source | GitHub `NT101-lc/SilentVoixApp`, branch `main`, root directory `/backend-java` |
-| Build | Dockerfile `Dockerfile`; watch patterns `/backend-java/**` |
-| Deploy | health check `/api/v1/health`, timeout 120 s; restart on failure, 5 retries |
-| Variables | `SILENTVOIX_DATABASE_URL` (`jdbc:postgresql://HOST-pooler/DB?sslmode=require`), `SILENTVOIX_DATABASE_USERNAME`, `SILENTVOIX_DATABASE_PASSWORD`, `PORT=8081` |
-| Networking | generated domain, target port 8081 (so `PORT` is pinned to match) |
+| Type | Web Service, language Docker |
+| Source | GitHub `NT101-lc/SilentVoixApp`, branch `main`, root directory `backend-java` |
+| Build | Dockerfile path `./Dockerfile`, build context `.`; build filter included path `backend-java/**` |
+| Deploy | health check path `/api/v1/health`; auto-deploy on commit |
+| Variables | `SILENTVOIX_DATABASE_URL` (`jdbc:postgresql://HOST-pooler/DB?sslmode=require`), `SILENTVOIX_DATABASE_USERNAME`, `SILENTVOIX_DATABASE_PASSWORD`. Do not set `PORT`: Render sets it (10000) and the app reads it |
 
-To set it up again: in Neon open *Connect* with *Connection pooling* on; in Railway create a service
+`SILENTVOIX_DATABASE_URL` must not carry the user or password (no `user:password@` before the host):
+the driver then fails to start, and the error repeats the whole URL in the log. The free instance sleeps
+after 15 minutes without traffic; the next request waits for a cold start (up to about a minute).
+
+To set it up again: in Neon open *Connect* with *Connection pooling* on; in Render create a Web Service
 from the GitHub repo and apply the table above. Check with
-`curl https://YOUR-SERVICE.up.railway.app/api/v1/health`: `"status":"UP"` and the newest
-`schemaVersion`. Then create the demo accounts with `scripts/seed_accounts.sql`.
+`curl https://silentvoixapp.onrender.com/api/v1/health`: `"status":"UP"` and the newest
+`schemaVersion`. On a fresh database, create the demo accounts with `scripts/seed_accounts.sql`.
 
 The health endpoint answers 200 even when the database is down or asleep, so a suspended Neon compute
 does not fail a deploy; the body says `DEGRADED` instead.

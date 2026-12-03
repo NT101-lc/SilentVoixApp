@@ -81,7 +81,8 @@ history is not synced to the backend. Nothing in the app is demo data any more.
 ## Backend URL
 
 `BuildConfig.BACKEND_BASE_URL` defaults to the deployed backend,
-`https://silentvoixapp-production.up.railway.app`. For a backend running on your machine, override it
+`https://silentvoixapp.onrender.com` (Render; the free instance sleeps when idle, so the first
+call after a while can take up to a minute). For a backend running on your machine, override it
 per build:
 
 ```bash

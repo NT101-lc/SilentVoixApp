@@ -80,12 +80,13 @@ Backend (`backend-java/`):
   `{"error": "<code>"}` (`api/ApiException`); `database/Jdbc` runs plain JDBC in a transaction and turns
   SQL failures into 503 `database_unavailable`, logging the SQLState only. Admins cannot change their
   own account (`AdminService`); locking revokes every session (`SessionRepository.revokeAllFor`).
-- Deployment: live at https://silentvoixapp-production.up.railway.app (Railway project
-  `diligent-fulfillment`, service `SilentVoixApp`, deploys `main` from `/backend-java` on every push
-  touching it) on Neon. `backend-java/Dockerfile` (JDK 21 build, JRE runtime, non-root; tests are left
-  to CI); Railway no longer reads config files, so the service's settings (Dockerfile build, health
-  check `/api/v1/health`, variables, `PORT=8081` matching the domain's target port) live in Railway and
-  are listed in `backend-java/README.md`. `.dockerignore` keeps `.env` out of the image.
+- Deployment: live at https://silentvoixapp.onrender.com (Render web service `silentvoixapp`, Docker,
+  root directory `backend-java`, Singapore, free instance that sleeps when idle; deploys `main` on every
+  push touching `backend-java/`) on Neon; the app's default. Render sets `PORT` itself (don't pin it).
+  No config file in the repo is read by Render: the settings live in its dashboard and are listed in
+  `backend-java/README.md`. `backend-java/Dockerfile` (JDK 21 build, JRE runtime, non-root; tests are
+  left to CI); `.dockerignore` keeps `.env` out of the image. `SILENTVOIX_DATABASE_URL` must not embed
+  `user:password@`.
 - Tests (JUnit 5, `spring-boot-starter-webmvc-test`; Testcontainers PostgreSQL 17 for anything
   touching the schema, so Docker must run): `SchemaMigratorTest`, `SchemaConstraintsTest` (one test
   per rule), `SchemaMigrationRunnerTest`, `MigrationScriptsTest`, `DatabaseHealthCheckerTest` (UP/DOWN/
@@ -140,7 +141,7 @@ Android (`android/`):
   The user's own phrases are saved by `data/phrases/DataStorePhraseRepository` in a second Preferences
   DataStore (`phrases`), newest first, single-line, capped.
 - Real: backend health check, shown to admins (`data/backend/BackendHealthClient`, base URL from
-  `BuildConfig.BACKEND_BASE_URL`, Gradle property `silentvoix.backendBaseUrl`, default the Railway
+  `BuildConfig.BACKEND_BASE_URL`, Gradle property `silentvoix.backendBaseUrl`, default the Render
   URL; `http://10.0.2.2:8081` for a local backend from the emulator). Cleartext HTTP is allowed only in debug, only to localhost/10.0.2.2.
 - Real: gesture recognition in `recognition/` + `ui/translate/GestureCamera.kt`. CameraX frames go
   to MediaPipe's stock Gesture Recognizer (7 canned gestures mapped to phrases in
@@ -220,7 +221,7 @@ requests and pushes to `main` it runs `./mvnw -B verify` (JDK 21) and
 ```bash
 # Android
 cd android
-./gradlew assembleDebug                                                     # talks to the Railway backend
+./gradlew assembleDebug                                                     # talks to the Render backend 
 ./gradlew assembleDebug -Psilentvoix.backendBaseUrl=http://localhost:8081   # local backend, with adb reverse tcp:8081 tcp:8081
 
 # Backend (run from backend-java/ so .env is picked up)

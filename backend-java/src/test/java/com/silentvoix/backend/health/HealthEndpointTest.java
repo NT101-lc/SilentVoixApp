@@ -146,7 +146,7 @@ class HealthEndpointTest {
     }
 
     /**
-     * End to end: a real PostgreSQL, configured exactly as on Railway (URL, user, password). Startup
+     * End to end: a real PostgreSQL, configured exactly as on Render (URL, user, password). Startup
      * migrates it, and health then reports UP at the latest schema version.
      */
     @Nested
