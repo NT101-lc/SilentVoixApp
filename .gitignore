@@ -16,3 +16,6 @@
 design/before/
 design/after/
 design/comparison_small.png
+
+# Archify working files
+.archify/
