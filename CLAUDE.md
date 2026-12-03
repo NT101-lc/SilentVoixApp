@@ -144,8 +144,9 @@ Android (`android/`):
   `BuildConfig.BACKEND_BASE_URL`, Gradle property `silentvoix.backendBaseUrl`, default the Render
   URL; `http://10.0.2.2:8081` for a local backend from the emulator). Cleartext HTTP is allowed only in debug, only to localhost/10.0.2.2.
 - Real: gesture recognition in `recognition/` + `ui/translate/GestureCamera.kt`. CameraX frames go
-  to MediaPipe's stock Gesture Recognizer (7 canned gestures mapped to phrases in
-  `GesturePhrases.kt`; not Vietnamese Sign Language, and the UI says so). `GestureStabilizer`
+  to MediaPipe's stock Gesture Recognizer (7 canned gestures mapped in
+  `GesturePhrases.kt` to a bedridden patient's needs: yes, no, call family, pain, thirst, toilet, call a
+  doctor; yes/no lead the catalogue, `GesturePhrasesTest` pins the table). `GestureStabilizer`
   debounces per-frame output; `TranslateSession` is the screen's state machine. The model is not
   committed: the `downloadGestureModel` Gradle task fetches it (pinned URL + SHA-256) into
   generated assets, so the first build needs network.

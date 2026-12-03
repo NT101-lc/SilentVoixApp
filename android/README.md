@@ -66,8 +66,10 @@ a Vietnamese voice is available, with a preview button, or a shortcut to install
 
 Recognition: CameraX streams frames to MediaPipe's pretrained Gesture Recognizer, on the device. It knows
 7 common hand gestures (open palm, thumb up/down, victory, pointing up, closed fist, "I love you"), which
-`recognition/GesturePhrases.kt` maps to Vietnamese phrases. **It is not Vietnamese Sign Language**, and the
-result card says so; a custom VSL model would replace the `.task` file and that table.
+`recognition/GesturePhrases.kt` maps to a bedridden patient's basic needs, so a patient who cannot talk or
+tap can still signal: thumb up "Có", thumb down "Không", closed fist "Gọi người nhà giúp tôi", open palm
+"Tôi bị đau", pointing up "Tôi khát, cho tôi uống nước", victory "Tôi muốn đi vệ sinh", "I love you"
+"Gọi bác sĩ hoặc y tá". A custom model (or the glove) would replace the `.task` file and that table.
 `recognition/GestureStabilizer.kt` only reports a gesture once it is held for 5 frames in a row.
 
 The model (`gesture_recognizer.task`, ~8 MB) is not committed: the `downloadGestureModel` Gradle task

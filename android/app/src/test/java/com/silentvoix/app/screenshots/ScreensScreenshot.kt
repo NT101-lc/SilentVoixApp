@@ -94,12 +94,12 @@ class ScreensScreenshot {
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
 
-    private val hello = Recognition("Xin chào", 94)
+    private val hello = Recognition("Tôi khát, cho tôi uống nước", 94)
     private val live = TranslateSession()
         .onStartRequested(hasCameraPermission = true)
         .onEngineReady()
-        .onRecognized(Recognition("Cho tôi hỏi", 86))
-        .onRecognized(Recognition("Đồng ý", 91))
+        .onRecognized(Recognition("Tôi bị đau", 86))
+        .onRecognized(Recognition("Có", 91))
         .onRecognized(hello)
 
     @Composable
@@ -197,7 +197,7 @@ class ScreensScreenshot {
     @Test fun translateDenied() = shot("translate_denied_light") {
         Translate(TranslateSession().onStartRequested(hasCameraPermission = false).onPermissionResult(granted = false))
     }
-    @Test fun translateFullscreen() = shot("translate_fullscreen_light") { FullscreenCaption("Xin chào", onDismiss = {}) }
+    @Test fun translateFullscreen() = shot("translate_fullscreen_light") { FullscreenCaption("Gọi người nhà giúp tôi", onDismiss = {}) }
     @Test @Config(qualifiers = "w1280dp-h800dp-xhdpi")
     fun translateTablet() = shot("translate_tablet_light") { Translate(live) }
     @Test fun historyLight() = shot("history_light") { History() }
@@ -306,20 +306,20 @@ private fun at(hour: Int): Long = LocalDateTime.of(2026, 9, 29, hour, 45).atZone
 
 private val sampleHistory = HistoryUiState.Loaded(
     listOf(
-        HistoryEntry(1, "Xin chào", 94, NOW - HOUR / 6, isFavourite = false),
-        HistoryEntry(2, "Cho tôi hỏi", 88, NOW - HOUR, isFavourite = true),
-        HistoryEntry(3, "Đồng ý", 91, NOW - 3 * HOUR, isFavourite = false),
-        HistoryEntry(4, "Dừng lại", 83, NOW - 26 * HOUR, isFavourite = false),
-        HistoryEntry(5, "Tuyệt vời", 89, NOW - 30 * HOUR, isFavourite = false),
-        HistoryEntry(6, "Tôi yêu bạn", 90, NOW - 20 * 24 * HOUR, isFavourite = true),
-        HistoryEntry(7, "Không đồng ý", 81, NOW - 20 * 24 * HOUR - HOUR, isFavourite = false),
+        HistoryEntry(1, "Tôi khát, cho tôi uống nước", 94, NOW - HOUR / 6, isFavourite = false),
+        HistoryEntry(2, "Gọi người nhà giúp tôi", 88, NOW - HOUR, isFavourite = true),
+        HistoryEntry(3, "Có", 91, NOW - 3 * HOUR, isFavourite = false),
+        HistoryEntry(4, "Tôi bị đau", 83, NOW - 26 * HOUR, isFavourite = false),
+        HistoryEntry(5, "Tôi muốn đi vệ sinh", 89, NOW - 30 * HOUR, isFavourite = false),
+        HistoryEntry(6, "Gọi bác sĩ hoặc y tá", 90, NOW - 20 * 24 * HOUR, isFavourite = true),
+        HistoryEntry(7, "Không", 81, NOW - 20 * 24 * HOUR - HOUR, isFavourite = false),
     ),
 )
 
 /** A week with a gap and a clear busiest day, so the dashboard's chart and streak have something to show. */
 private val busyWeek: List<HistoryEntry> = run {
     val perDay = listOf(3, 2, 5, 3, 0, 4, 2) // today first
-    val texts = listOf("Xin chào", "Cho tôi hỏi", "Đồng ý", "Xin chào", "Tuyệt vời")
+    val texts = listOf("Tôi khát, cho tôi uống nước", "Có", "Gọi người nhà giúp tôi", "Tôi khát, cho tôi uống nước", "Tôi bị đau")
     var id = 1L
     perDay.flatMapIndexed { daysAgo, count ->
         List(count) { i ->

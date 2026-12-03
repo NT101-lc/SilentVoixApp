@@ -98,7 +98,7 @@
     <string name="home_streak" tools:ignore="PluralsCandidate">Chuỗi %1$d ngày liên tiếp</string>
     <string name="home_top_phrase">Hay dùng nhất: %1$s</string>
     <string name="home_section_gestures">Cử chỉ máy nhận ra</string>
-    <string name="home_gestures_note">Chạm vào một thẻ để nghe câu tương ứng. Đây là cử chỉ tay phổ thông, chưa phải ngôn ngữ ký hiệu Việt Nam.</string>
+    <string name="home_gestures_note">Làm cử chỉ trước camera, hoặc chạm vào một thẻ, để điện thoại nói ra nhu cầu đó.</string>
     <string name="home_gesture_description">Cử chỉ %1$s, nghĩa là: %2$s</string>
     <string name="home_section_recent">Gần đây</string>
     <string name="home_recent_all">Xem tất cả</string>
@@ -218,14 +218,15 @@
     <string name="gesture_name_closed_fist">Nắm tay</string>
     <string name="gesture_name_i_love_you">Cái, trỏ và út</string>
 
-    <!-- Phrases for the stock MediaPipe gestures (recognition/GesturePhrases.kt) -->
-    <string name="gesture_open_palm">Xin chào</string>
-    <string name="gesture_thumb_up">Đồng ý</string>
-    <string name="gesture_thumb_down">Không đồng ý</string>
-    <string name="gesture_victory">Tuyệt vời</string>
-    <string name="gesture_pointing_up">Cho tôi hỏi</string>
-    <string name="gesture_closed_fist">Dừng lại</string>
-    <string name="gesture_i_love_you">Tôi yêu bạn</string>
+    <!-- What each stock MediaPipe gesture asks for (recognition/GesturePhrases.kt): a bedridden
+         patient's basic needs, so they can signal without touching the screen -->
+    <string name="gesture_open_palm">Tôi bị đau</string>
+    <string name="gesture_thumb_up">Có</string>
+    <string name="gesture_thumb_down">Không</string>
+    <string name="gesture_victory">Tôi muốn đi vệ sinh</string>
+    <string name="gesture_pointing_up">Tôi khát, cho tôi uống nước</string>
+    <string name="gesture_closed_fist">Gọi người nhà giúp tôi</string>
+    <string name="gesture_i_love_you">Gọi bác sĩ hoặc y tá</string>
 
     <!-- History -->
     <string name="history_filter_all">Tất cả</string>
